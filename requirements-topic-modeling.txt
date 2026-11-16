@@ -1,8 +1,11 @@
 gensim
 joblib
+matplotlib
 numpy
 pandas
 pyarrow
+pytest
 python-dotenv
 scikit_learn
+scipy
 spacy

@@ -29,7 +29,8 @@ All bulk data lives outside the repo, in a shared Google Drive folder pointed to
 `DATA_ROOT` env var (see README's "Data access" section). There is no local `data/` folder —
 copy `.env.example`/`.Renviron.example` and set `DATA_ROOT` before running anything that touches
 data. `DATA_ROOT` is organized by pipeline stage: `raw/`, `labelling/`, `measurement/`,
-`processed/`, `docs/`, `resources/`.
+`processed/`, `docs/`, `resources/`. `DATA.md` lists every file there with its producer, readers
+and status; organization rules for this and sibling projects are in `../CLAUDE.md`.
 
 ## Data Sources
 
@@ -100,10 +101,12 @@ Two Python environments, split by file (not by directory):
 - **`norm_env`** (Python 3.14, `requirements.txt`) — everything by default, including
   `preprocessing/afd_period_window.py` and most of `measurement/` (`impoliteness_lib.py`,
   `impoliteness_pilot.ipynb`, `score_with_model.py`, …).
-- **`topic_modeling_env`** (Python 3.11, `requirements-topic-modeling.txt`) — only
-  `measurement/topic_modeling_lib.py`, `measurement/topic_modeling.ipynb`, and
-  `measurement/test_topic_modeling_lib.py`. It exists because `gensim` has no usable wheel for
-  Python 3.14; see README's "Python: `topic_modeling_env`" section for the setup commands.
+- **`topic_modeling_env`** (Python 3.11, `requirements-topic-modeling.txt`) — only the code in
+  `measurement/topic_modeling/` (lib, tests, `fit_agenda_item_topics.py`, the notebooks; the
+  file list is `TOPIC_MODELING_FILES` in `scripts/update_requirements.py`). Its token and scan
+  cache is `measurement/topic_modeling/run_history/cache/` (git-ignored, ~18 GB). It exists because
+  `gensim` has no usable wheel for Python 3.14; see README's "Python: `topic_modeling_env`" section
+  for the setup commands.
 
 **Running `measurement/`'s tests:** the full directory suite (`pytest measurement/`) needs
 `topic_modeling_env`, not `norm_env`. Under `norm_env` the whole run *aborts with a collection

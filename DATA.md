@@ -28,10 +28,10 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | `nsc_party_type.parquet` | `preprocessing/nsc_party_type_explode.py` | `analysis/nsc_analysis.ipynb` | current |
 | `nsc_paragraph_flags.parquet` | `preprocessing/nsc_paragraph_flags.py` | joins by `paragraph_id` | current |
 | `ordnungsruf_flags.parquet` | `preprocessing/ordnungsruf_flags.py` | `measurement/impoliteness_lib.py` | current |
-| `speeches_afd_prepost.parquet` | `preprocessing/afd_period_window.py` | `measurement/topic_modeling.ipynb` | current |
+| `speeches_afd_prepost.parquet` | `preprocessing/afd_period_window.py` | `measurement/topic_modeling/topic_modeling.ipynb` | current |
 | `top_boundaries.parquet` | `preprocessing/top_boundaries.py` (rule-based detector) | `measurement/top_change/top_boundaries_exploration.ipynb` | legacy (replaced by the BERT TOP model) |
 | `top_segments_since_2009-09-29.parquet` | `measurement/top_change/build_top_segments.py` | `measurement/top_change/top_segments_exploration.ipynb` | current |
-| `tops_since_2009-09-29.parquet` | `measurement/top_change/build_top_segments.py` | `measurement/topic_modeling.ipynb`, `top_segments_exploration.ipynb`, `incivility_annotation/data/draw_sample.py` | current |
+| `tops_since_2009-09-29.parquet` | `measurement/top_change/build_top_segments.py` | `measurement/topic_modeling/topic_modeling.ipynb`, `top_segments_exploration.ipynb`, `incivility_annotation/data/draw_sample.py` | current |
 | `scored_paragraphs_<state>_<model>_<variant>.{parquet,json}` | `measurement/build_scored_paragraphs.py` (joins the `impoliteness_full_*`/`morality_full_*` scores (morality optional: `by` has impoliteness only), all paragraphs of their protocols and `top_segments_since_*`) | `incivility_annotation/data/draw_sample.py --scored` | current |
 | `audit_strat_sample_state_year_party.csv` | `analysis/nsc_analysis.ipynb` | same | current |
 | `interjections.parquet` | nothing in the current code | nothing | legacy |
@@ -48,6 +48,12 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | `impoliteness_pilot_predictions_<date>_<model>_n<N>[_<variant>].csv` | `measurement/score_with_model.py`, `measurement/impoliteness_pilot.ipynb` | `compute_interrater_agreement.py`, `analysis/data_exploration.ipynb` | current |
 | `pilot_sample_n{500,2000}_seed20260723.csv` | probably `measurement/impoliteness_pilot.ipynb` | `measurement/score_with_model.py` | ? |
 | `top_sequence_example_bb_5_86_top14_qwen3_window_flag.csv` | nothing in the current code | nothing | legacy |
+| `topic_model/agenda_items/prepared/{tops.parquet,dtm.npz,vocabulary.json,docs.pkl,prepared.json}` | `measurement/topic_modeling/fit_agenda_item_topics.py prepare` | same script (`fit`, `evaluate`), `measurement/topic_modeling/agenda_item_topics.ipynb` | current (2026-11-12) |
+| `topic_model/agenda_items/fits/<stage>_<lib>_k<K>_a<alpha>_p<passes>_s<seed>_<data>.{pkl,json,log}` | `measurement/topic_modeling/fit_agenda_item_topics.py fit` | same script (`evaluate`, `decide`), `measurement/topic_modeling/agenda_item_topics.ipynb` | current (2026-11-12) |
+| `topic_model/agenda_items/tops_topic_mixture_<fit>.parquet` | `measurement/topic_modeling/topic_labels_and_assignment.ipynb` (save cell) | later topic control (any weighting, also R) | current (2026-11-14) |
+| `topic_model/agenda_items/tops_policy_topic_<fit>_<level>_<weighting>.{parquet,json}` | `measurement/topic_modeling/topic_labels_and_assignment.ipynb` (save cell) | `incivility_annotation/data/draw_sample.py` (planned) | current (2026-11-14): `broad_theta` and `broad_words` written, thresholds derived in the notebook and recorded in the `.json`. `broad_words` (gamma minus alpha) is the one in use (decided 2026-11-16); `broad_theta` kept for comparison |
+| `topic_model/agenda_items/{metrics/<stage>.parquet,stages/<stage>.json,decisions.json}` | `measurement/topic_modeling/fit_agenda_item_topics.py evaluate`, `decide` | `measurement/topic_modeling/agenda_item_topics.ipynb`, `topic_labels_and_assignment.ipynb` | current (2026-11-12), decisions provisional until reviewed |
+| `topic_model/agenda_items_v2/{prepared,fits,metrics,stages}/…`, `decisions.json`, `run_all.log` | `TOPIC_MODEL_VERSION=v2 measurement/topic_modeling/fit_agenda_item_topics.py all` (same file layout as `agenda_items/`; fit names start with `full_k<K>`) | `measurement/topic_modeling/agenda_item_topics.ipynb` (v1 vs v2) | current (2026-11-15), no labels yet; `stages/full_k80.json` added by hand outside the K rule, for the comparison with v1 at equal K. A v2.1 refit with a data-derived party list is planned |
 
 ## models/
 
@@ -63,6 +69,13 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | `ckpt_paragraphs_2018_*`, `paragraphs_2018_annotated.*` | old sentiment/toxicity runs | nothing | legacy |
 | `top_boundaries_annotation_input.csv` | `top_boundaries_exploration.ipynb` | — | legacy copy, live file is the repo's `labelling/` |
 | `top_boundaries_opener_labels.csv` | — | — | stale copy, differs from the repo's `labelling/` (live gold labels) |
+| `topic_label_evidence_<fit>.{md,csv}` | `measurement/topic_modeling/topic_labels_and_assignment.ipynb` (evidence cell) | Anna's label review | current (2026-11-13) |
+| `topic_labels_<fit>_draft_<date>.csv` | Claude (LLM draft from the evidence file, written once) | the notebook's review cell | current, frozen (2026-11-13) |
+| `topic_labels_<fit>_blind_<date>.csv` | the notebook session (10 topics drawn with seed 20261114, topic 0 replaced with seed 20261115); Anna labels them before seeing the draft | comparison with the draft | current (2026-11-13); Anna's filled version: `..._blind_2026-11-13_filled.csv` (hand labels, exported from Numbers, written once) |
+| `topic_labels_<fit>_review.csv` | created once by the review cell of `topic_labels_and_assignment.ipynb` from the draft; checks and notes by Anna (Google Sheet), final columns pre-filled from the draft (37) and filled by Claude on Anna's request (43), each with `filled_by` and `fill_reason` (rule 7: dated copies when final) | renormalization cell | current (2026-11-13), under review |
+| `topic_labels_<fit>_review_frozen_2026-11-14.csv` | copy of the review file (rule 7), sha256 `c1062199…` | fallback if the live review file changes | frozen (2026-11-14) |
+| `_archive/topic_labels_<fit>_empty_template_2026-11-13.csv` | first template cell (empty, superseded) | nothing | legacy |
+| `expert_labels_sn_by.xlsx` | `analysis/expert_agreement.ipynb` (from `incivility_annotation/test_data` and the expert set CSVs) | by hand; LLM runs merge on `paragraph_id` | current |
 
 ## logs/
 

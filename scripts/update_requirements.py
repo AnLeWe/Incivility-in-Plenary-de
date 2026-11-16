@@ -30,15 +30,19 @@ SCAN_DIRS = ["src", "labelling", "measurement", "preprocessing", "utils"]
 # The only files that run on topic_modeling_env rather than norm_env. They live in
 # measurement/ alongside norm_env code, so this is a file-level, not directory-level, split.
 TOPIC_MODELING_FILES = [
-    "measurement/topic_modeling_lib.py",
-    "measurement/topic_modeling.ipynb",
-    "measurement/test_topic_modeling_lib.py",
+    "measurement/topic_modeling/topic_modeling_lib.py",
+    "measurement/topic_modeling/topic_modeling.ipynb",
+    "measurement/topic_modeling/test_topic_modeling_lib.py",
+    "measurement/topic_modeling/agenda_item_topics.ipynb",
+    "measurement/topic_modeling/topic_labels_and_assignment.ipynb",
+    "measurement/topic_modeling/fit_agenda_item_topics.py",
 ]
 
 # Folder names skipped anywhere below SCAN_DIRS. run_history/ holds executed snapshots of
-# old notebook runs: they document past dependencies (incl. gensim-based topic modeling,
-# which can't install on norm_env's Python 3.14) and aren't meant to be rerun as-is.
-SKIP_DIRS = {"run_history", ".ipynb_checkpoints", "__pycache__"}
+# old notebook runs, _archive/ superseded files: they document past dependencies (incl.
+# gensim-based topic modeling, which can't install on norm_env's Python 3.14) and aren't
+# meant to be rerun as-is.
+SKIP_DIRS = {"run_history", "_archive", ".ipynb_checkpoints", "__pycache__"}
 
 REQUIREMENTS = REPO_ROOT / "requirements.txt"
 TOPIC_MODELING_REQUIREMENTS = REPO_ROOT / "requirements-topic-modeling.txt"

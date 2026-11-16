@@ -39,7 +39,7 @@ labelling/.annotator_positions.json
 PROGRESS.md
 
 # Topic modeling cache -- pickled models/scans, local only, can be large
-measurement/run_history/topic_modeling/
+measurement/topic_modeling/run_history/cache/
 
 # Design specs - kept locally, not committed/pushed
 docs/superpowers/specs/
@@ -62,3 +62,6 @@ docs/compute-capacities.md
 analysis/topic_analysis_plan.md
 analysis/nsc_ml_extraction.ipynb
 measurement/top_change/plan-nested-oof-error-analysis.md
+
+# Local audit notes moved out of analysis/nsc_analysis.ipynb
+preprocessing/nsc_parser_audit.md

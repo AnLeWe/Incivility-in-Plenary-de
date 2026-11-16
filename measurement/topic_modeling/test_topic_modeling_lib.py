@@ -318,3 +318,93 @@ def test_tokenize_by_paragraph_joins_paragraph_tokens_per_text():
     result = tokenize_by_paragraph(preprocess, texts)
 
     assert result == [preprocess(["Haushalt Finanzen"])[0] + preprocess(["Schule Bildung"])[0], preprocess(["Polizei"])[0]]
+
+
+def test_drop_address_removes_only_address_uses():
+    from topic_modeling_lib import drop_address
+
+    followers = {"präsidentin", "müller"}
+    doc = ["frau", "präsidentin", "gewalt", "frau", "kind", "frau", "müller", "frau"]
+
+    assert drop_address(doc, {"frau"}, followers) == ["präsidentin", "gewalt", "frau", "kind", "müller", "frau"]
+
+
+def test_clean_tokens_filters_lemma_stopwords_address_and_fillers():
+    from topic_modeling_lib import clean_tokens
+
+    docs = [["sagen", "frau", "präsidentin", "schule", "bayern", "frau", "gleichstellung"]]
+
+    result = clean_tokens(docs, fillers={"sagen", "bayern"}, address_words={"frau"}, followers={"präsidentin"})
+
+    assert result == [["präsidentin", "schule", "frau", "gleichstellung"]]
+
+
+def test_umass_mimno_matches_hand_computation():
+    import numpy as np
+    import scipy.sparse as sp
+    from topic_modeling_lib import umass_mimno
+
+    # 4 documents, words 0..2; D(0)=3, D(1)=2, D(0,1)=2, D(0,2)=1, D(1,2)=1
+    B = sp.csc_matrix(np.array([[1, 1, 0], [1, 1, 1], [1, 0, 0], [0, 0, 1]], dtype=float))
+
+    score = umass_mimno(np.array([[0, 1, 2]]), B)[0]
+
+    expected = np.mean([np.log((2 + 1) / 3), np.log((1 + 1) / 3), np.log((1 + 1) / 2)])
+    assert np.isclose(score, expected)
+
+
+def test_match_topics_recovers_a_permutation():
+    import numpy as np
+    from topic_modeling_lib import match_topics
+
+    a = np.array([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]])
+    b = a[[2, 0, 1]]
+
+    cols, cos = match_topics(a, b)
+
+    assert cols.tolist() == [1, 2, 0]
+    assert np.allclose(cos, 1.0)
+
+
+def test_lda_elbo_per_word_matches_sklearn_score():
+    import numpy as np
+    import scipy.sparse as sp
+    from topic_modeling_lib import fit_lda, lda_elbo_per_word, lda_gamma
+
+    rng = np.random.default_rng(20261112)
+    X = sp.csr_matrix(rng.poisson(0.5, size=(60, 30)).astype(np.float64))
+    model = fit_lda("sklearn", X, k=4, alpha=0.1, eta=0.01, passes=5, seed=20261112)
+
+    ours = lda_elbo_per_word(X, lda_gamma("sklearn", model, X), model.components_, 0.1, 0.01)
+
+    assert np.isclose(ours, model.score(X) / X.sum(), rtol=1e-10)
+
+
+def test_match_topics_rejects_different_topic_counts():
+    import numpy as np
+    import pytest
+    from topic_modeling_lib import match_topics
+
+    with pytest.raises(ValueError, match="same number of topics"):
+        match_topics(np.ones((3, 5)), np.ones((2, 5)))
+
+
+def test_maier_reliability_is_one_for_a_permutation_and_low_for_disjoint_topics():
+    import numpy as np
+    from topic_modeling_lib import maier_reliability
+
+    a = np.array([[5, 4, 3, 0, 0, 0], [0, 0, 0, 5, 4, 3], [1, 0, 5, 0, 4, 0]], dtype=float)
+    assert maier_reliability(a, a[[2, 0, 1]], topn=3) == 1.0
+
+    disjoint = np.array([[5, 0, 0, 0, 0, 0], [0, 5, 0, 0, 0, 0]], dtype=float)
+    other = np.array([[0, 0, 5, 0, 0, 0], [0, 0, 0, 5, 0, 0]], dtype=float)
+    assert maier_reliability(disjoint, other, topn=1) == 0.0
+
+
+def test_maier_reliability_is_symmetric_and_allows_different_k():
+    import numpy as np
+    from topic_modeling_lib import maier_reliability
+
+    rng = np.random.default_rng(20261113)
+    a, b = rng.random((4, 30)), rng.random((6, 30))
+    assert np.isclose(maier_reliability(a, b), maier_reliability(b, a))
