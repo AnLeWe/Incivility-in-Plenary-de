@@ -7,7 +7,8 @@
 #     apply_style()                      # once per kernel: Latin Modern, thesis sizes, chrome
 #     fig, ax = plt.subplots(figsize=figsize("full", 0.55))
 #     ...
-#     save_figure(fig, "topic_model_coherence_by_k")   # figures/<name>.pdf and .png
+#     save_figure(fig, "topic_model_coherence_by_k", title="Topic coherence by number of topics")
+#     # -> figures/<name>.pdf and .png, title in a 0.8 cm band on top (cut off in the thesis)
 #
 # NSC type palette: Paul Tol's "muted" qualitative scheme — established in
 # academic data visualization, CVD-safe by design, print-friendly.
@@ -18,9 +19,18 @@
 # FDP's gold (#C89A00) is a real-world party-convention color, not a style pick —
 # it stays fixed regardless of the brand anchors below.
 #
-# Brand anchors from Anna's global dataviz skill (categorical slots 1 and 4):
-#   NAVY  #2a78d6  — government/executive, brand highlight
-#   GOLD  #eda100  — general accent
+# Anchors, blue ramp and greys: personal brand, blue family (the brand's
+# default for analytical work):
+#   PRIMARY    #5A88D4  cornflower      first series, highlights
+#   SECONDARY  #1E3755  deep navy       second series (same hue, darker: greyscale-safe)
+#   ACCENT     #B07888  Altrosa         reference marks only (AfD entry line, thresholds),
+#                                        not a data category: it is close to Tol rose
+#   gov        #124180  steel blue      government benches in party plots
+#   ramp       sky blue #B0D2F5 -> cornflower -> deep navy, interpolated in OKLab
+#   greys      dark warm #2A1F1A (text) mixed with white via shade()
+# Pair distances to Tol muted checked in OKLab Delta E (normal vision and simulated
+# colour blindness).
+# Thesis figures use a white background; the brand's cream is for slides and web.
 
 import glob
 import warnings
@@ -66,7 +76,7 @@ NSC_TYPE_ORDER = [
 
 AFFILIATION_COLORS = {
     # Institutional (anchor colors)
-    "gov":  "#2a78d6",  # Government/executive — brand navy (dataviz skill slot 1)
+    "gov":  "#124180",  # Government/executive: brand steel blue
     "pre":  "#3A3A3A",  # Presiding officer — dark gray
     "ind":  "#808080",  # Independent / fraktionslos
     "oth":  "#B8B8B8",  # Other / unspecified
@@ -110,36 +120,44 @@ AFFILIATION_ORDER = [
     "ind", "oth",
 ]
 
-# ── Sequential ramp (Blues — Anna's global dataviz skill) ────────────────────
+# ── Sequential ramp (brand blue family) ──────────────────────────────────────
+# OKLab interpolation: 100 = sky blue #B0D2F5, 450 = cornflower #5A88D4, 700 = deep navy
+# #1E3755. Lightness falls monotonically (0.85 at 100 to 0.33 at 700).
 SEQ_BLUES = {
-    100: "#cde2fb",
-    150: "#b7d3f6",
-    200: "#9ec5f4",
-    250: "#86b6ef",
-    300: "#6da7ec",
-    350: "#5598e7",
-    400: "#3987e5",
-    450: "#2a78d6",
-    500: "#256abf",
-    550: "#1c5cab",
-    600: "#184f95",
-    650: "#104281",
-    700: "#0d366b",
+    100: "#b0d2f5",
+    150: "#a3c7f1",
+    200: "#97bdec",
+    250: "#8ab2e7",
+    300: "#7ea8e3",
+    350: "#729dde",
+    400: "#6693d9",
+    450: "#5a88d4",
+    500: "#4d77b9",
+    550: "#41669f",
+    600: "#355685",
+    650: "#29466d",
+    700: "#1e3755",
 }
 
-# ── Anchor / brand (dataviz skill categorical slots 1 & 4) ────────────────────
-NAVY = "#2a78d6"   # primary — government, headings, key highlights
-GOLD = "#eda100"   # secondary — general accent (FDP keeps its own convention gold above)
+# ── Anchors (brand) ──────────────────────────────────────────────────────────
+PRIMARY = "#5A88D4"     # cornflower: first series, highlights
+SECONDARY = "#1E3755"   # deep navy: second series in two-way comparisons
+ACCENT = "#B07888"      # Altrosa: reference marks only, not a data category (close to Tol rose)
+# Old names, kept so existing notebooks run. New code uses PRIMARY / SECONDARY / ACCENT.
+NAVY = PRIMARY
+GOLD = SECONDARY
 
 # ── Chart chrome ──────────────────────────────────────────────────────────────
+# Greys = brand dark warm #2A1F1A mixed with white (shade 0.3 / 0.5 / 0.7 / 0.85).
+# Contrast on white: ink_primary 16.0, ink_secondary 6.0, ink_muted 3.2.
 CHROME = {
-    "surface_light":  "#fcfcfb",
-    "surface_dark":   "#1a1a19",
-    "ink_primary":    "#0b0b0b",
-    "ink_secondary":  "#52514e",
-    "ink_muted":      "#898781",
-    "gridline":       "#e1e0d9",
-    "baseline":       "#c3c2b7",
+    "surface_light":  "#ffffff",   # thesis figures are white
+    "surface_dark":   "#2a1f1a",
+    "ink_primary":    "#2a1f1a",   # brand dark warm
+    "ink_secondary":  "#6a625f",
+    "ink_muted":      "#948f8c",
+    "gridline":       "#dfdddd",
+    "baseline":       "#bfbcba",
 }
 
 
@@ -160,7 +178,9 @@ def affiliation_color(affiliation: str, fallback: str = "#808080") -> str:
 # ═════════════════════════════════════════════════════════════════════════════
 
 # ── Dimensions ───────────────────────────────────────────────────────────────
-# Thesis template: scrreprt 12pt, A4, KOMA typearea; \textwidth = 426.8 pt = 15.0 cm.
+# Thesis: scrreprt 11pt, A4, themeKonstanz.sty sets geometry with 3 cm side margins, so
+# \textwidth = 426.8 pt = 15.0 cm (thesis-latex/main.log). Body font Computer Modern 10.95 pt;
+# Latin Modern (below) is its digitized version. Figure text 10 pt = caption size (\small).
 # Figures are made at their final size, so font sizes in the PDF are the real ones.
 CM = 1 / 2.54
 TEXT_WIDTH_CM = 15.0
@@ -271,13 +291,12 @@ def area_colors():
     out = {}
     for family, areas in AREA_FAMILIES.items():
         base = AREA_FAMILY_COLORS[family]
-        # TODO(human): choose the lightness spread for the m = len(areas) members of this family.
-        # Fill `amounts` with one value in [-1, 1] per area (same order as `areas`), to be passed
-        # to shade(base, amount): negative darkens, positive lightens, 0 keeps the family hue.
-        # Points to decide: the darkest step (hues of different families start to merge
-        # below about -0.35), the lightest step (above about +0.55 a bar vanishes on white),
-        # and whether the first area of each family keeps the pure hue.
-        amounts = [0.0] * len(areas)
+        # Even steps from darkest (-0.35: families merge below) to lightest (+0.55: a bar fades
+        # on white). The widest spread gives the largest distances, within and across families
+        # (OKLab dE adjacent members >= 6.3, nearest pair of two families 4.1: light teal vs
+        # light green). Both are below 15, so color marks the family; labels name the area.
+        darkest, lightest, m = -0.35, 0.55, len(areas)
+        amounts = [darkest + (lightest - darkest) * i / max(m - 1, 1) for i in range(m)]
         out.update({area: shade(base, a) for area, a in zip(areas, amounts)})
     assert len(out) == len(AREA_ORDER), "every area needs a color"
     return out
@@ -286,7 +305,7 @@ def area_colors():
 # ── Topic types, libraries, candidate K ──────────────────────────────────────
 # One question for topic types: is it policy content or not. Non-policy types are greys.
 TOPIC_TYPE_COLORS = {
-    "policy":        NAVY,
+    "policy":        PRIMARY,
     "procedural":    CHROME["ink_secondary"],
     "state":         CHROME["ink_muted"],
     "generic":       CHROME["baseline"],
@@ -299,8 +318,8 @@ TOPIC_TYPE_LABELS = {
     "generic": "Generic debate language", "artefact": "Artefact", "mixed-unclear": "Mixed or unclear",
 }
 
-LIB_COLORS = {"gensim": NAVY, "sklearn": GOLD}
-K_COLORS = {80: NAVY, 60: GOLD}       # final K and the alternative candidate
+LIB_COLORS = {"gensim": PRIMARY, "sklearn": SECONDARY}
+K_COLORS = {80: PRIMARY, 60: SECONDARY}       # final K and the alternative candidate
 
 
 def k_color(k):
@@ -315,10 +334,11 @@ def seq_cmap(name="seq_blues"):
     return LinearSegmentedColormap.from_list(name, [SEQ_BLUES[k] for k in sorted(SEQ_BLUES)])
 
 
-def div_cmap(name="div_navy_gold"):
-    """Diverging colormap NAVY -> light grey -> GOLD (differences, e.g. post minus pre shares)."""
+def div_cmap(name="div_navy_burgundy"):
+    """Diverging colormap deep navy -> cornflower -> light grey -> Altrosa -> mid burgundy
+    (differences, e.g. post minus pre shares). Both poles are brand colors."""
     from matplotlib.colors import LinearSegmentedColormap
-    return LinearSegmentedColormap.from_list(name, [SEQ_BLUES[600], NAVY, CHROME["gridline"], GOLD, "#a86f00"])
+    return LinearSegmentedColormap.from_list(name, [SEQ_BLUES[700], PRIMARY, CHROME["gridline"], ACCENT, "#7D2538"])
 
 
 # ── Matplotlib style ─────────────────────────────────────────────────────────
@@ -326,8 +346,11 @@ def div_cmap(name="div_navy_gold"):
 LM_GLOB = "/usr/local/texlive/*/texmf-dist/fonts/opentype/public/lm/lmroman10-*.otf"
 THESIS_FONT = "Latin Modern Roman"
 
-# Categorical cycle for lines with no semantic palette: anchors first, then Tol muted.
-PROP_CYCLE = [NAVY, GOLD, "#117733", "#CC6677", "#332288", "#44AA99", "#999933", "#882255"]
+# Categorical cycle for lines with no semantic palette: the two blue anchors, then three
+# Tol muted hues (rose, green, olive). Kept short on purpose: more than five lines in one
+# plot -> small multiples or grey + highlight. Tol indigo and wine are left out (too close
+# to deep navy), teal too (too close to rose and olive under CVD).
+PROP_CYCLE = [PRIMARY, SECONDARY, "#CC6677", "#117733", "#999933"]
 
 
 def apply_style(font=THESIS_FONT, base_size=10):
@@ -387,7 +410,7 @@ def apply_style(font=THESIS_FONT, base_size=10):
         "axes.facecolor": "white",
         "figure.dpi": 110,                 # screen
         "savefig.dpi": 300,                # PNG export
-        "savefig.bbox": "tight",
+        "savefig.bbox": "standard",        # save the full page: sizes stay exact (title band, \textwidth)
         "savefig.pad_inches": 0.02,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
@@ -395,20 +418,198 @@ def apply_style(font=THESIS_FONT, base_size=10):
 
 
 # ── Saving ───────────────────────────────────────────────────────────────────
-FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"   # organization rule 4: plots go to figures/
+FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
 
 
-def save_figure(fig, name, formats=("pdf", "png"), directory=None):
+# Height of the title band on top of every saved figure. The thesis cuts it off with one
+# fixed trim: \thesisfig in thesis-latex/main.tex uses the same 0.8cm. Change both or neither.
+TITLE_BAND_CM = 0.8
+# Empty margin beyond the outermost ticks, as a share of the axis range (both ends).
+AXIS_BUFFER = 0.03
+
+
+def _visible_texts(fig):
+    """All non-empty visible text on the figure (titles, labels, tick labels, legends, annotations)."""
+    from matplotlib.text import Text
+    fig.canvas.draw()   # tick labels exist only after a draw
+    return [t for t in fig.findobj(Text) if t.get_visible() and t.get_text().strip()]
+
+
+def _check_labels(fig):
+    """Raise if any visible text contains "_": variable names do not belong in thesis figures."""
+    bad = sorted({t.get_text() for t in _visible_texts(fig) if "_" in t.get_text()})
+    if bad:
+        raise ValueError(f"Text with underscores (variable names?) in the figure: {bad}. Use English words.")
+
+
+def _check_tick_overlap(fig):
+    """Raise if neighbouring tick labels on one axis overlap.
+
+    Horizontal labels: their boxes must not overlap along the axis. Tilted labels are parallel
+    strips, one text line high: they overlap when the distance between neighbouring ticks,
+    measured across the strips (tick gap x sin(angle)), is less than the font size.
+    """
+    import math
+    problems = []
+    for ax in fig.axes:
+        for which, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
+            labels = [t for t in axis.get_ticklabels() if t.get_visible() and t.get_text().strip()]
+            i = 0 if which == "x" else 1
+            labels.sort(key=lambda t: t.get_transform().transform(t.get_position())[i])   # by tick
+            for a, b in zip(labels, labels[1:]):
+                angle = math.radians(a.get_rotation() % 180)
+                if which == "x" and math.sin(angle) > 0.01:
+                    gap = abs(a.get_transform().transform(a.get_position())[0]
+                              - b.get_transform().transform(b.get_position())[0])
+                    clash = gap * math.sin(angle) < a.get_fontsize() * fig.dpi / 72
+                else:
+                    ea, eb = a.get_window_extent(), b.get_window_extent()
+                    clash = (eb.x0 < ea.x1) if which == "x" else (eb.y0 < ea.y1)
+                if clash:
+                    problems.append(f"{a.get_text()!r} and {b.get_text()!r}")
+    if problems:
+        raise ValueError(f"Tick labels overlap: {', '.join(problems)}. "
+                         "Use fewer ticks, shorter labels, or a wider figure.")
+
+
+def _is_categorical(axis):
+    """True for axes whose ticks are categories: string data, or ticks set with labels
+    (ax.set_yticks(positions, labels) gives a FixedLocator with a FuncFormatter or FixedFormatter)."""
+    from matplotlib.category import StrCategoryConverter
+    from matplotlib.ticker import FixedFormatter, FixedLocator, FuncFormatter
+    get_conv = getattr(axis, "get_converter", None)
+    conv = get_conv() if get_conv else axis.converter
+    labelled = (isinstance(axis.get_major_locator(), FixedLocator)
+                and isinstance(axis.get_major_formatter(), (FixedFormatter, FuncFormatter)))
+    return isinstance(conv, StrCategoryConverter) or labelled
+
+
+def _trim_axis(ax, which):
+    """Ticks enclose the data, AXIS_BUFFER beyond them, spine from first to last tick.
+
+    Skipped for category axes (spine keeps full length) and axes with images. No buffer on a
+    side where the data ends on a sticky edge (bars at 0). Limits set by hand are kept; then only
+    the spine is cut to the outermost ticks inside them.
+    """
+    import numpy as np
+    import matplotlib.dates as mdates
+    axis = ax.xaxis if which == "x" else ax.yaxis
+    spines = ("bottom", "top") if which == "x" else ("left", "right")
+    if ax.images or _is_categorical(axis):
+        return
+    lo_data, hi_data = ax.dataLim.intervalx if which == "x" else ax.dataLim.intervaly
+    if not (np.isfinite(lo_data) and np.isfinite(hi_data)) or lo_data == hi_data:
+        return
+    log = axis.get_scale() == "log"
+    locator = axis.get_major_locator()
+    autoscale = ax.get_autoscalex_on() if which == "x" else ax.get_autoscaley_on()
+
+    if autoscale:
+        if log:   # whole decades: the log locator may skip decades on wide ranges
+            ticks = 10.0 ** np.arange(np.floor(np.log10(lo_data)), np.ceil(np.log10(hi_data)) + 1)
+        elif isinstance(locator, mdates.DateLocator):
+            ticks = locator.tick_values(mdates.num2date(lo_data), mdates.num2date(hi_data))
+        else:
+            ticks = locator.tick_values(lo_data, hi_data)
+        ticks = np.asarray(ticks, dtype=float)
+        below, above = ticks[ticks <= lo_data], ticks[ticks >= hi_data]
+        lo_tick = below.max() if below.size else lo_data
+        hi_tick = above.min() if above.size else hi_data
+        sticky = {s for a in ax.get_children() for s in (a.sticky_edges.x if which == "x" else a.sticky_edges.y)}
+        if log:
+            span = np.log10(hi_tick) - np.log10(lo_tick)
+            lo = lo_tick if lo_tick in sticky else lo_tick / 10 ** (AXIS_BUFFER * span)
+            hi = hi_tick if hi_tick in sticky else hi_tick * 10 ** (AXIS_BUFFER * span)
+        else:
+            span = hi_tick - lo_tick
+            lo = lo_tick if lo_tick in sticky else lo_tick - AXIS_BUFFER * span
+            hi = hi_tick if hi_tick in sticky else hi_tick + AXIS_BUFFER * span
+        keep = ticks[(ticks >= lo_tick) & (ticks <= hi_tick)]
+        (ax.set_xlim if which == "x" else ax.set_ylim)(lo, hi)
+        (ax.set_xticks if which == "x" else ax.set_yticks)(keep)   # freeze: same ticks as computed
+        if isinstance(locator, mdates.DateLocator):   # fixed ticks lose the auto format: "2010", not "2010-01-01"
+            axis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+        bounds = (lo_tick, hi_tick)
+    else:
+        lo, hi = sorted(ax.get_xlim() if which == "x" else ax.get_ylim())
+        inside = [t for t in (ax.get_xticks() if which == "x" else ax.get_yticks()) if lo <= t <= hi]
+        if len(inside) < 2:
+            return
+        bounds = (min(inside), max(inside))
+    for s in spines:
+        ax.spines[s].set_bounds(*bounds)
+
+
+TICK_ROTATION = 45   # degrees, for dates and category names (states) on the x axis
+
+
+def _tilt_x_labels(ax):
+    """Dates and category names on the x axis at TICK_ROTATION, right end at the tick."""
+    import matplotlib.dates as mdates
+    date = isinstance(ax.xaxis.get_major_formatter(),
+                      (mdates.AutoDateFormatter, mdates.ConciseDateFormatter, mdates.DateFormatter))
+    if date or _is_categorical(ax.xaxis):   # tick_params holds for ticks created later, too
+        ax.tick_params(axis="x", labelrotation=TICK_ROTATION, labelrotation_mode="xtick")
+
+
+def _add_title_band(fig, title):
+    """Make the figure TITLE_BAND_CM taller and put `title` in that band, left-aligned, one line.
+
+    The plot area keeps the size given to plt.subplots(figsize=...), so after the thesis trims
+    the band the figure is exactly the requested size.
+    """
+    if "\n" in title:
+        raise ValueError("The title must be one line: the thesis trims a band of fixed height.")
+    if getattr(fig, "_thesis_title", None) is not None:   # saved before: replace the title only
+        fig._thesis_title.set_text(title)
+    else:
+        w, h = fig.get_size_inches()
+        band = TITLE_BAND_CM * CM
+        fig.set_size_inches(w, h + band)
+        fig.set_layout_engine("constrained")
+        fig.get_layout_engine().set(rect=(0, 0, 1, h / (h + band)))
+        fig._thesis_title = fig.text(0.0, 1 - (band / 2) / (h + band), title, ha="left", va="center")
+    fig.canvas.draw()
+    if fig._thesis_title.get_window_extent().width > fig.bbox.width:
+        raise ValueError(f"The title is wider than the figure, shorten it: {title!r}")
+    # The band holds the title only, so the thesis cut removes nothing else. Constrained layout
+    # makes room for a y label's width, not its length: a label longer than the axes sticks out.
+    band_bottom = fig.bbox.height - TITLE_BAND_CM * CM * fig.dpi
+    intruders = [(t.get_text(), (t.get_window_extent().y1 - band_bottom) / fig.dpi / CM)
+                 for t in _visible_texts(fig) if t is not fig._thesis_title]
+    intruders = [f"{text!r} by {cm:.2f} cm" for text, cm in intruders if cm > 0.01]
+    if intruders:
+        raise ValueError(f"Text reaches into the title band: {', '.join(intruders)}. "
+                         "Shorten it, break it onto two lines, or make the figure taller.")
+
+
+def save_figure(fig, name, title, formats=("pdf", "png"), directory=None):
     """Write figures/<name>.<ext> for each format (PDF for the thesis, PNG for notes and slides).
 
-    `name`: snake_case, carries the main parameters (organization rule 8), no extension,
-    e.g. "topic_model_coherence_by_k_sample20". Returns the written paths.
+    `name`: snake_case, carries the main parameters, no extension,
+    e.g. "topic_model_coherence_by_k_sample20".
+    `title`: one line of English words, shown in a TITLE_BAND_CM band on top. The thesis cuts the
+    band off (\\thesisfig in main.tex) and uses its own caption.
+    Before saving: numeric axes are trimmed (ticks enclose the data, AXIS_BUFFER beyond them,
+    spines from first to last tick), dates and category names on the x axis are tilted by
+    TICK_ROTATION, and an error is raised for text with "_", text inside the title band,
+    and overlapping tick labels.
+    The full page is saved (no tight cropping), so the saved size is figsize + the title band.
+    Returns the written paths.
     """
+    for ax in fig.axes:
+        if getattr(ax, "_colorbar", None) is None:
+            _trim_axis(ax, "x")
+            _trim_axis(ax, "y")
+            _tilt_x_labels(ax)
+    _add_title_band(fig, title)
+    _check_labels(fig)
+    _check_tick_overlap(fig)
     directory = Path(directory) if directory else FIGURES_DIR
     directory.mkdir(parents=True, exist_ok=True)
     paths = []
     for ext in formats:
         path = directory / f"{name}.{ext}"
-        fig.savefig(path)
+        fig.savefig(path, bbox_inches=None)
         paths.append(path)
     return paths

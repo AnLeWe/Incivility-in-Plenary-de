@@ -65,3 +65,6 @@ measurement/top_change/plan-nested-oof-error-analysis.md
 
 # Local audit notes moved out of analysis/nsc_analysis.ipynb
 preprocessing/nsc_parser_audit.md
+
+# Superseded files stay local
+_archive/
