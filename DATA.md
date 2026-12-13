@@ -55,6 +55,7 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | `topic_model/agenda_items/{metrics/<stage>.parquet,stages/<stage>.json,decisions.json}` | `measurement/topic_modeling/fit_agenda_item_topics.py evaluate`, `decide` | `measurement/topic_modeling/agenda_item_topics.ipynb`, `topic_labels_and_assignment.ipynb` | current (2026-11-12), decisions provisional until reviewed |
 | `topic_model/agenda_items_v2/{prepared,fits,metrics,stages}/…`, `decisions.json`, `run_all.log` | `TOPIC_MODEL_VERSION=v2 measurement/topic_modeling/fit_agenda_item_topics.py all` (same file layout as `agenda_items/`; fit names start with `full_k<K>`) | `measurement/topic_modeling/agenda_item_topics.ipynb` (v1 vs v2) | current (2026-11-15), no labels yet; `stages/full_k80.json` added by hand outside the K rule, for the comparison with v1 at equal K. A v2.1 refit with a data-derived party list is planned |
 | `toxicity/toxic_bert_german_<candidates stem>.{parquet,json}` | `measurement/score_toxic_bert.py` (one row per paragraph, p_toxic from ankekat1000/toxic-bert-german) | `analysis/annotation_sample_descriptives.ipynb`, phase 2 of the annotation draw | current (2026-11-16/17); `…_candidates_v1words_4percell_…` belongs to the superseded candidates file |
+| `toxicity/toxic_bert_german_all_tops_since_2009-09-29.{parquet,json}` | `measurement/score_toxic_bert.py all` (all 10.7M paragraphs of the 73,676 TOPs) | nothing yet | current (2026-12-13, 569 min, 1,013,775 scores reused from the candidates files); 114 paragraphs of TOP segments are not in it (segment 0 without a TOP document); `toxicity/parts/<output name>/` holds checkpoints only while a run is in progress |
 
 ## models/
 
@@ -67,6 +68,7 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | file | written by | read by | status |
 |---|---|---|---|
 | `annotations_input*.{csv,parquet}` (5 versions) | `preprocessing/build_annotator_datasets.ipynb` | `labelling/config.py` (Streamlit annotator) | ? which version is current |
+| `server_backups/otree_<date>_<HHMM>.dump` | hourly `pg_dump` on the annotation server (`otree-backup.timer`, see `incivility_annotation/docs/server.md`), copied here with `rsync` from the Mac | restore with `pg_restore` (server.md) | current (since 2026-11-20); raw participant data, do not edit; the server keeps 14 days, this folder keeps the newest dump only |
 | `ckpt_paragraphs_2018_*`, `paragraphs_2018_annotated.*` | old sentiment/toxicity runs | nothing | legacy |
 | `top_boundaries_annotation_input.csv` | `top_boundaries_exploration.ipynb` | — | legacy copy, live file is the repo's `labelling/` |
 | `top_boundaries_opener_labels.csv` | — | — | stale copy, differs from the repo's `labelling/` (live gold labels) |
@@ -86,6 +88,7 @@ Started 2026-10-03 from a grep over the code, so producer/reader lists may be in
 | file | written by | status |
 |---|---|---|
 | `runtime_log.jsonl` | `utils/runtime_log.py` (via `score_with_model.py`, `impoliteness_pilot.ipynb`) | current |
+| `score_toxic_bert_all_tops_20261212.log` | stdout of `measurement/score_toxic_bert.py all` (progress, checkpoints) | current |
 
 ## resources/, docs/
 
