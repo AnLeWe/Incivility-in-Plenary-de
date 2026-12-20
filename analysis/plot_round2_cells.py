@@ -26,7 +26,7 @@ from utils.colors import ACCENT, PERIOD_LABELS, PRIMARY, SECONDARY, STATE_NAMES,
 load_dotenv(REPO / ".env")
 SIM_DIR = Path(os.environ["DATA_ROOT"]) / "labelling" / "annotation_sample" / "simulation"
 CELL = ["state", "period", "policy_label"]
-DESIGNS = {"Bfill": "stratified, filling allocation (proposed)", "B": "stratified, allocation by size", "A": "chain (priority sampling)"}
+DESIGNS = {"Bfill": "Option B (stratified, filling)", "B": "Option B by size (stratified)", "A": "Option A (chain)"}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--file", default="round2_cells_supp_rep2000_n350.csv")
