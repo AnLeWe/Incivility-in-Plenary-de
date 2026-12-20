@@ -122,7 +122,15 @@ No TOP had $\pi_i^{(2)} = 0$ in any repetition. The exact phase-1 variance (clos
 
 Nothing here is a new result. The composition is ours: coins at the old cell rate, round-1 TOPs as a take-all part of phase two, the filling allocation, and the random order within groups (Option B) or the priority list (Option A) so that the stopping point can stay open. The simulation checks the composition.
 
-## 8. Questions
+## 8. Relation to the earlier suggestion
+
+The suggestion was to keep the 2,680 candidates and fill the strata from them, weighted by toxicity and length. Both options do this: the toxicity tier and the deficit factor are that weighting, Option A in one priority list, Option B as an allocation.
+
+Two things are added: the repair of the population boundary (section 3), which enlarges the candidate list before the filling starts, and the probability bookkeeping that makes weights and standard errors available after an open stopping point.
+
+Length is not yet in either option, only the cut at 30 paragraphs. A variant of Option A with a length factor in the priority can be simulated the same way.
+
+## 9. Questions
 
 1. Is the take-all treatment of the 360 round-1 TOPs in phase two correct, that is, does their selection by classifier score within the candidate sample satisfy Result 0?
 2. Is the argument correct that a stopping point which depends only on the number of annotators leaves $\pi_i^{(2)} = n_g / N_g$ (Option B) and $\pi_i^{(2)} = \min(1, p_i \kappa)$ (Option A) valid, given that the hand-out list is fixed before the round?
