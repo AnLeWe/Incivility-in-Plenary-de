@@ -22,7 +22,7 @@ Der zweite Faktor ist die Nonresponse-Anpassung unter der Annahme, dass innerhal
 
 ## 2. Die 360 mit den Gewichten, die sie in Welle 2 gehabt hätten
 
-Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs und liegen im Rahmen, die 356 nicht (Rahmen 56.528). 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder nicht zählen ($m_h$ = 322). Simuliert mit 356 und mit 322: Wurzel MQF 0,068 gegen 0,071 bei $n = 350$, kein Unterschied von Belang. Formel:
+Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs und liegen im Rahmen, die 356 nicht (Rahmen 56.528). 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder als Nonresponse der Runde 1 behandeln ($m_h$ = 322, sie behalten ihre Ziehungswahrscheinlichkeit aus Runde 1, die 322 fertigen TOPs ihrer Schicht tragen ihr Gewicht mit). Simuliert mit 356 und mit 322: Wurzel MQF 0,068 gegen 0,071 bei $n = 350$, kein Unterschied von Belang. Formel:
 
 $$w_i = \frac{N_h}{m_h + n_h^{\ast}} \quad \text{für alle } m_h + n_h^{\ast} \text{ TOPs der Schicht } h.$$
 
