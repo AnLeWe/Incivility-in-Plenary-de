@@ -6,11 +6,11 @@ Begriffe: Zelle = Land x Periode x Politikfeld (671, Schichten der Runde 1). Sch
 
 ## 1. Unabhängige Ziehung für Welle 2
 
-Population: alle 56.884 Tagesordnungspunkte (TOPs) der 16 Landtage seit 2009-09-29 mit mindestens 30 Absätzen (Segment 0 ausgeschlossen, Fragestunden und die im November ausgeschlossenen Kategorien eingeschlossen). Rahmen der Welle 2: die 56.562 TOPs ohne die 322 in Runde 1 von zwei deutschen Annotierenden fertig bearbeiteten (Punkt 2). Annotiert werden je TOP die ersten bis zu 100 Absätze.
+Population: alle 56.884 Tagesordnungspunkte (TOPs) der 16 Landtage seit 2009-09-29 mit mindestens 30 Absätzen (Segment 0 ausgeschlossen, Fragestunden und die im November ausgeschlossenen Kategorien eingeschlossen). Rahmen der Welle 2: die 56.528 TOPs ohne die 356 in Runde 1 an deutsche Paare vergebenen (Punkt 2). Annotiert werden je TOP die ersten bis zu 100 Absätze.
 
 Schichten: Land x Periode (vor oder nach dem AfD-Einzug, Jahre nach einem Austritt zählen als post) x Toxizitätsgruppe (Score über 3 % oder nicht), 64 Schichten. Die obere Toxizitätsgruppe umfasst 23 % der Population und 41 % der 360. Die Grenze 3 % ist das 75. Perzentil des Scores. Simuliert mit Grenzen 2 / 2,5 / 3 / 4 %: zwischen 2 und 3 % gleiches Ergebnis (Wurzel MQF des gerakten Schätzers 0,063 bis 0,065), darüber kleine Schichten (13 TOPs bei 4 %). Erwartetes Score-Mittel der Welle 2 bei 3 : 1: 3,16 % (Runde 1: 3,38 %, Population 2,21 %).
 
-Zuteilung von $n = 350$ neuen TOPs (Entscheidung 2026-12-21): mindestens 2 pro Schicht, der Rest auffüllend. Eine Kombination Land x Periode bekommt einen Anteil proportional zu ihrem Fehlbetrag gegenüber dem Ziel $(322 + n) / 32$ TOPs über beide Runden, innerhalb der Kombination im Verhältnis 3 : 1 zugunsten der oberen Toxizitätsgruppe. Bei $n = 350$ liegen die Summen pro Kombination über beide Runden zwischen 18 und 26.
+Zuteilung von $n = 350$ neuen TOPs (Entscheidung 2026-12-21): mindestens 2 pro Schicht, der Rest auffüllend. Eine Kombination Land x Periode bekommt einen Anteil proportional zu ihrem Fehlbetrag gegenüber dem Ziel $(356 + n) / 32$ TOPs über beide Runden, innerhalb der Kombination im Verhältnis 3 : 1 zugunsten der oberen Toxizitätsgruppe. Bei $n = 350$ liegen die Summen pro Kombination über beide Runden zwischen 18 und 26.
 
 Liste: innerhalb jeder Schicht eine zufällige Permutation des Rahmens. Zuerst die 128 Minimum-TOPs (zwei je Schicht), danach die Schichten verschränkt im Verhältnis ihrer Restquoten. Die Liste wird einmal mit festem Seed (898394) erzeugt. Die App vergibt sie von vorn in Blöcken von 4 TOPs pro Paar, so dass jedes Anfangsstück eine geschichtete einfache Zufallsstichprobe ist und die Runde an jeder Stelle enden darf.
 
@@ -22,7 +22,7 @@ Der zweite Faktor ist die Nonresponse-Anpassung unter der Annahme, dass innerhal
 
 ## 2. Die 360 mit den Gewichten, die sie in Welle 2 gehabt hätten
 
-Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. $m_h$ zählt die 322 TOPs mit zwei vollständigen deutschen Bearbeitungen (Entscheidung 2026-12-21). Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 34 vergebenen ohne zwei deutsche Bearbeitungen gehen zurück in den Rahmen der Welle 2, die 4 englischen zählen wie nie bearbeitete TOPs, Rahmen also 56.562 TOPs, Ziel der Zuteilung $(322 + n) / 32$. Simuliert mit 356 und mit 322: Wurzel MQF 0,068 gegen 0,071 bei $n = 350$, kein Unterschied von Belang. Formel:
+Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs und liegen im Rahmen, die 356 nicht (Rahmen 56.528). 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder nicht zählen ($m_h$ = 322). Simuliert mit 356 und mit 322: Wurzel MQF 0,068 gegen 0,071 bei $n = 350$, kein Unterschied von Belang. Formel:
 
 $$w_i = \frac{N_h}{m_h + n_h^{\ast}} \quad \text{für alle } m_h + n_h^{\ast} \text{ TOPs der Schicht } h.$$
 
@@ -83,4 +83,4 @@ Rahmen: alle TOPs ab 30 Absätzen statt 1.125 Kandidaten nach Toxizitäts-Cut. S
 
 ## Offen
 
-Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-21, Seed 898394, `round2_wave2_list_done_n350_seed898394.csv` in DATA_ROOT, 56.562 Positionen), die App-Datei mit den Absatztexten folgt.
+Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-21, Seed 898394, `round2_wave2_list_handed_n350_seed898394.csv` in DATA_ROOT, 56.528 Positionen), die App-Datei mit den Absatztexten folgt. Auffüllen der 34 oder nicht.
