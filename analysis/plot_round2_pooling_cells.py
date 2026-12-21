@@ -30,7 +30,7 @@ from utils.colors import ACCENT, PERIOD_LABELS, PRIMARY, SECONDARY, STATE_NAMES,
 load_dotenv(REPO / ".env")
 SIM_DIR = Path(os.environ["DATA_ROOT"]) / "labelling" / "annotation_sample" / "simulation"
 CELL, GROUP = ["state", "period", "policy_label"], ["state", "period"]
-VERSION_LABELS = {"handed": "round 1 counts all 360 handed out", "done": "round 1 counts the 322 finished by two"}
+VERSION_LABELS = {"handed": "round 1 = 356 handed out", "done": "round 1 = 322 finished by two"}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--version", default="handed", choices=list(VERSION_LABELS))
