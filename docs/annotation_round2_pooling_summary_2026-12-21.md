@@ -83,4 +83,4 @@ Rahmen: alle TOPs ab 30 Absätzen statt 1.125 Kandidaten nach Toxizitäts-Cut. S
 
 ## Offen
 
-Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die echte Liste (Seed 898394) wird gezogen, sobald der Ziehungsmodus im Skript steht.
+Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-21, Seed 898394, `round2_wave2_list_done_n350_seed898394.csv` in DATA_ROOT, 56.562 Positionen), die App-Datei mit den Absatztexten folgt.
