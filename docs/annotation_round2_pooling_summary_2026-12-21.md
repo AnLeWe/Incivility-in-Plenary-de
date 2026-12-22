@@ -14,17 +14,19 @@ Zuteilung von $n = 350$ neuen TOPs (Entscheidung 2026-12-21): mindestens 2 pro S
 
 Liste: innerhalb jeder Schicht eine zufällige Permutation des Rahmens. Zuerst die 128 Minimum-TOPs (zwei je Schicht), danach die Schichten verschränkt im Verhältnis ihrer Restquoten. Die Liste wird einmal mit festem Seed (898394) erzeugt. Die App vergibt sie von vorn in Blöcken von 4 TOPs pro Paar, so dass jedes Anfangsstück eine geschichtete einfache Zufallsstichprobe ist und die Runde an jeder Stelle enden darf.
 
-Designgewicht eines fertigen Welle-2-TOPs, aus den realisierten Zahlen der Schicht ($N_h'$ TOPs im Rahmen, $k_h$ vergeben, $n_h^{\ast}$ fertig):
+Rahmen der Welle 2 ist die ganze Population, die 356 Runde-1-TOPs eingeschlossen (Entscheidung 2026-12-22, zuvor ohne sie): ein Runde-1-TOP kann erneut gezogen werden, erwartet 3 bei $n = 350$, bekommt dann ein zweites Paar und zählt im gepoolten Schätzer einmal. So ist Welle 2 für sich eine Zufallsstichprobe der Population und schätzt deren Mittel ohne Annahme über Runde 1. Designgewicht eines fertigen Welle-2-TOPs, aus den realisierten Zahlen der Schicht ($N_h$ TOPs in der Population, $k_h$ vergeben, $n_h^{\ast}$ fertig):
 
-$$w_i = \frac{N_h'}{k_h} \cdot \frac{k_h}{n_h^{\ast}} = \frac{N_h'}{n_h^{\ast}}.$$
+$$w_i = \frac{N_h}{k_h} \cdot \frac{k_h}{n_h^{\ast}} = \frac{N_h}{n_h^{\ast}}.$$
 
 Der zweite Faktor ist die Nonresponse-Anpassung unter der Annahme, dass innerhalb der Schicht der Inhalt nicht bestimmt, welcher vergebene TOP fertig wird. Ob eine feinere Gewichtungsklasse nötig ist (Fensterlänge, Position im Block, Score-Klasse), wird nach der Runde am Vergleich fertig gegen vergeben entschieden.
 
 ## 2. Die 360 mit den Gewichten, die sie in Welle 2 gehabt hätten
 
-Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs und liegen im Rahmen, die 356 nicht (Rahmen 56.528). 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder als Nonresponse der Runde 1 behandeln (gezogen 356, geantwortet 322, Nonresponse-Faktor in der Schicht, die Simulation schreibt das als $m_h$ = 322, sie behalten ihre Ziehungswahrscheinlichkeit aus Runde 1). Simuliert mit 356 und mit 322: Wurzel MQF 0,068 gegen 0,071 bei $n = 350$, kein Unterschied von Belang. Formel:
+Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs, englische Bearbeitungen werden nicht analysiert. 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder als Nonresponse der Runde 1 behandeln (gezogen 356, geantwortet 322, Nonresponse-Faktor in der Schicht, die Simulation schreibt das als $m_h$ = 322, sie behalten ihre Ziehungswahrscheinlichkeit aus Runde 1). Simuliert mit 356 und mit 322: Wurzel MQF 0,067 gegen 0,072 bei $n = 350$, kein Unterschied von Belang. Formel:
 
-$$w_i = \frac{N_h}{m_h + n_h^{\ast}} \quad \text{für alle } m_h + n_h^{\ast} \text{ TOPs der Schicht } h.$$
+$$w_i = \frac{N_h}{m_h + n_h^{\ast}} \quad \text{für alle } m_h + n_h^{\ast} \text{ TOPs der Schicht } h,$$
+
+ein in beiden Runden gezogener TOP einmal gezählt (Nenner dann die Zahl verschiedener TOPs, sein $y$ das Mittel aller seiner Urteile).
 
 Das ist eine Annahme, kein Design: Innerhalb der Schicht sehen die Runde-1-TOPs im Mittel aus wie zufällig gezogene. Runde 1 hat innerhalb ihrer Zellen nach Toxizität ausgewählt (die 1.125 toxischsten von 2.281 Kandidaten), deshalb muss die Toxizität in der Pooling-Gruppe stehen. Prüfgröße mit dem Score:
 
@@ -59,9 +61,9 @@ Designgewichte: Punkt 1 (Welle 2) und Punkt 2 (gepoolt). Post-hoc: Raking (itera
 
 ## 7. Auswertung
 
-Welle 2 allein: geschichtete einfache Zufallsstichprobe des Rahmens,
+Welle 2 allein: geschichtete einfache Zufallsstichprobe der Population,
 
-$$\hat{\bar y}_{W2} = \frac{1}{N - 360} \sum_{i \in \text{Welle 2}} \frac{N_h'}{n_h^{\ast}} \, y_i, \qquad \hat V = \frac{1}{(N - 360)^2} \sum_h N_h'^2 \left(1 - \frac{n_h^{\ast}}{N_h'}\right) \frac{s_h^2}{n_h^{\ast}},$$
+$$\hat{\bar y}_{W2} = \frac{1}{N} \sum_{i \in \text{Welle 2}} \frac{N_h}{n_h^{\ast}} \, y_i, \qquad \hat V = \frac{1}{N^2} \sum_h N_h^2 \left(1 - \frac{n_h^{\ast}}{N_h}\right) \frac{s_h^2}{n_h^{\ast}},$$
 
 Standardfehler nach Paaren geclustert (`survey::svydesign(ids = ~pair, strata = ~h)`). Gepoolt: Startgewichte aus Punkt 2, Raking (Punkt 6), `svymean` auf dem gerakten Design, dazu die Verzerrung aus Punkt 5 und der mittlere quadratische Fehler. Als zweiter Schritt ein gemeinsames Modell beider Wellen mit Welleneffekt und Paar als Zufallseffekt, das die Annahme aus Punkt 2 misst statt sie vorauszusetzen.
 
@@ -83,4 +85,4 @@ Rahmen: alle TOPs ab 30 Absätzen statt 1.125 Kandidaten nach Toxizitäts-Cut. S
 
 ## Offen
 
-Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-21, Seed 898394, `round2_wave2_list_handed_n350_seed898394.csv` in DATA_ROOT, 56.528 Positionen), die App-Datei mit den Absatztexten folgt. Auffüllen der 34 oder nicht.
+Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-22, Seed 898394, `round2_wave2_list_handed_n350_seed898394.csv` in DATA_ROOT, 56.884 Positionen, 3 Runde-1-TOPs unter den ersten 350), die App-Datei mit den Absatztexten folgt. Auffüllen der 34 oder nicht.
