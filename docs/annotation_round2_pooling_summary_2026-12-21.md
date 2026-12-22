@@ -22,7 +22,7 @@ Der zweite Faktor ist die Nonresponse-Anpassung unter der Annahme, dass innerhal
 
 ## 2. Die 360 mit den Gewichten, die sie in Welle 2 gehabt hätten
 
-Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs, englische Bearbeitungen werden nicht analysiert. 322 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$. Offen: die 34 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder als Nonresponse der Runde 1 behandeln (gezogen 356, geantwortet 322, Nonresponse-Faktor in der Schicht, die Simulation schreibt das als $m_h$ = 322, sie behalten ihre Ziehungswahrscheinlichkeit aus Runde 1). Simuliert mit 356 und mit 322: Wurzel MQF 0,067 gegen 0,072 bei $n = 350$, kein Unterschied von Belang. Formel:
+Im gepoolten Schätzer zählen die $m_h$ Runde-1-TOPs einer Schicht wie zusätzliche Welle-2-Ziehungen. Runde 1 hat 356 TOPs an deutsche Paare vergeben und 4 an ein englisches Paar. Die 4 englischen zählen wie nie bearbeitete TOPs, englische Bearbeitungen werden nicht analysiert. 324 der 356 haben zwei vollständige deutsche Bearbeitungen und zählen in $m_h$ (Export vom 2026-12-08: 322 und 34; am 2026-12-22 schloss eine weitere Person ihren Block ab, dazu kamen he_20_75_4 und rp_16_37_16; aus dem nächsten Export zu bestätigen). Offen: die 32 mit einer Bearbeitung auffüllen ($m_h$ = 356) oder als Nonresponse der Runde 1 behandeln (gezogen 356, geantwortet 324, Nonresponse-Faktor in der Schicht, sie behalten ihre Ziehungswahrscheinlichkeit aus Runde 1). Simuliert auf dem Export vom 2026-12-08 mit 356 und mit 322: Wurzel MQF 0,067 gegen 0,072 bei $n = 350$, kein Unterschied von Belang. Formel:
 
 $$w_i = \frac{N_h}{m_h + n_h^{\ast}} \quad \text{für alle } m_h + n_h^{\ast} \text{ TOPs der Schicht } h,$$
 
@@ -85,4 +85,4 @@ Rahmen: alle TOPs ab 30 Absätzen statt 1.125 Kandidaten nach Toxizitäts-Cut. S
 
 ## Offen
 
-Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-22, Seed 898394, `round2_wave2_list_handed_n350_seed898394.csv` in DATA_ROOT, 56.884 Positionen, 3 Runde-1-TOPs unter den ersten 350), die App-Datei mit den Absatztexten folgt. Auffüllen der 34 oder nicht.
+Schichten gegenüber Zellen (Punkt 4). Zuteilungsregel des Experiments. Die Liste ist gezogen (2026-12-22, Seed 898394, `round2_wave2_list_handed_n350_seed898394.csv` in DATA_ROOT, 56.884 Positionen, 3 Runde-1-TOPs unter den ersten 350), die App-Datei mit den Absatztexten folgt. Auffüllen der 32 mit einer Bearbeitung oder nicht.

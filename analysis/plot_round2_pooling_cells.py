@@ -4,7 +4,7 @@ after wave 2 of the pooling design (docs/annotation_round2_pooling_design_2026-1
 Input: DATA_ROOT/labelling/annotation_sample/simulation/round2_cells_<version>_n<N>.csv, written by
 incivility_annotation/data/simulate_round2_pooling.py (one row per cell: population, round-1 TOPs counted in m_h, expected new
 TOPs and P(cell still empty) under the allocation), and round2_population_p30_v2share.parquet from the same script for the
-English area labels. <version> is 'handed' (m_h counts the 356 round-1 TOPs handed to German pairs) or 'done' (the 322 with two complete German reviews).
+English area labels. <version> is 'handed' (m_h counts the 356 round-1 TOPs handed to German pairs) or 'done' (the TOPs with two complete German reviews, 322 in the export of 2026-12-08 the figures were built from).
 Writes figures/sampling/round1_tops_per_cell.{pdf,png}, figures/sampling/round2_cells_<version>_n<N>.{pdf,png} (TOPs per cell) and
 figures/sampling/round2_states_<version>_n<N>.{pdf,png} (TOPs per state and period: round 1, expected wave 2 at N, a marker for
 the total at the smaller --marker-n size, and the equal-total target), figures/sampling/round1_strata_<version>.{pdf,png} (the 64 draw
